@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react'
+import { profile } from '../data/profile'
+
+const LOCATION = profile.location
+const TZ = 'Asia/Kolkata'
+
+function getIST() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date())
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00'
+  return { time: `${String(hour).padStart(2, '0')}:${minute}`, night: hour < 6 || hour >= 18 }
+}
+
+function MoonIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className="h-[23px] w-[23px]"
+    >
+      <path d="M21 15A10 10 0 0 1 9 3a9.8 9.8 0 1 0 12 12Z" />
+      <path d="m17 1 1.2 3.8L22 6l-3.8 1.2L17 11l-1.2-3.8L12 6l3.8-1.2L17 1Z" />
+    </svg>
+  )
+}
+
+function SunIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-6 w-6">
+      <circle cx="12" cy="12" r="4.5" />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4
+        return <circle key={i} cx={12 + 8.6 * Math.sin(a)} cy={12 - 8.6 * Math.cos(a)} r="1.2" />
+      })}
+    </svg>
+  )
+}
+
+export default function LocationTime() {
+  const [now, setNow] = useState(getIST)
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(getIST()), 1000 * 15)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <div className="flex items-center gap-3 text-zinc-600 dark:text-[#C1BFB7]">
+      {now.night ? <MoonIcon /> : <SunIcon />}
+      <span className="flex items-center font-sans tabular-nums text-[16px] tracking-tight">
+        {LOCATION}
+        <span className="mx-3 inline-block h-[2px] w-[2px] bg-current" aria-hidden="true" />
+        {now.time} IST
+      </span>
+    </div>
+  )
+}
