@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+@'
+# Aditya Gupta — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal portfolio for Aditya Gupta, an AI & Data Science developer in Mumbai, India.
 
-Currently, two official plugins are available:
+Live site: [guptaaditya.vercel.app](https://guptaaditya.vercel.app/)  
+Repository: [github.com/AdityaGupta-45/portfolio](https://github.com/AdityaGupta-45/portfolio)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development
 
-## React Compiler
+Use Node.js and npm.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+ Editing
+Edit profile details, links, avatars, experience, certifications, education, projects, skills, and blog entries in src/data/ (profile.ts, avatars.ts, experience.ts, certifications.ts, education.ts, projects.ts, skills.ts, blogs.ts).
 
-## Expanding the Oxlint configuration
+The single-page layout and background effects live in src/App.tsx. Section and UI components live in src/components/: Navbar.tsx, Hero.tsx, Experience.tsx, Certifications.tsx, Education.tsx, Projects.tsx, Skills.tsx, Blogs.tsx, Contact.tsx, Footer.tsx, ThemeSwitch.tsx, ScrollRail.tsx, LocationTime.tsx, CustomCursor.tsx, CustomScrollbar.tsx, TabAttention.tsx, Tooltip.tsx, SocialIcons.tsx, GithubIcon.tsx, and MaincraftsLogo.tsx.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Reusable state and browser effect hooks live in src/hooks/ (useTheme.ts, useTabEffects.ts).
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+Static logos, avatars, and images live in src/assets/. The resume (resume.pdf), certificates, and favicons live in public/.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Global styles, Tailwind CSS v4 tokens, liquid-glass surfaces, custom scrollbar styles, and the Eclipse theme switch styles live in src/index.css. The site uses Bricolage Grotesque globally.
+
+Design notes
+The single page uses section links with smooth native scrolling and a scroll-synced navigation bar powered by a Framer Motion spring-driven Vaso liquid-glass lens.
+
+A right-side ScrollRail renders 18 ticks that animate smoothly using Framer Motion useScroll and useSpring with GPU-accelerated scaleX transforms. Clicking any tick jumps smoothly to that position on the page.
+
+Light and dark modes are toggled via a compact Eclipse liquid-glass ThemeSwitch (58px × 30px) backed by useTheme.ts, paired with CustomCursor, CustomScrollbar, TabAttention effects, and a live Asia/Kolkata (IST) clock in LocationTime.tsx.
+'@ | Set-Content -Path "README.md" -Encoding UTF8
