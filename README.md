@@ -1,4 +1,3 @@
-@'
 # Aditya Gupta — Portfolio
 
 Personal portfolio for Aditya Gupta, an AI & Data Science developer in Mumbai, India.
@@ -15,6 +14,9 @@ npm install
 npm run dev
 npm run build
 npm run preview
+ 
+ Vite builds the production bundle into dist/ for deployment to Vercel.
+ 
  Editing
 Edit profile details, links, avatars, experience, certifications, education, projects, skills, and blog entries in src/data/ (profile.ts, avatars.ts, experience.ts, certifications.ts, education.ts, projects.ts, skills.ts, blogs.ts).
 
