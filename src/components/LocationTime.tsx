@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { profile } from '../data/profile'
-
 const LOCATION = profile.location
 const TZ = 'Asia/Kolkata'
 
@@ -30,14 +29,22 @@ function MoonIcon() {
   )
 }
 
+// Yash ke portfolio wala exact sun icon: gol center + 8 patli rays
 function SunIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-6 w-6">
-      <circle cx="12" cy="12" r="4.5" />
-      {Array.from({ length: 8 }, (_, i) => {
-        const a = (i * Math.PI) / 4
-        return <circle key={i} cx={12 + 8.6 * Math.sin(a)} cy={12 - 8.6 * Math.cos(a)} r="1.2" />
-      })}
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-[23px] w-[23px]"
+    >
+      <circle cx="12" cy="12" r="5.5" fill="currentColor" />
+      <path
+        d="M12 1v2.6M12 20.4V23M1 12h2.6M20.4 12H23M4.2 4.2 6 6m12 12 1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
@@ -53,9 +60,9 @@ export default function LocationTime() {
   return (
     <div className="flex items-center gap-3 text-zinc-600 dark:text-[#C1BFB7]">
       {now.night ? <MoonIcon /> : <SunIcon />}
-      <span className="flex items-center font-sans tabular-nums text-[16px] tracking-tight">
+      <span className="flex items-center font-mono text-[17px] tracking-tight">
         {LOCATION}
-        <span className="mx-3 inline-block h-[2px] w-[2px] bg-current" aria-hidden="true" />
+        <span className="mx-3 inline-block h-[5px] w-[5px] bg-current" aria-hidden="true" />
         {now.time} IST
       </span>
     </div>
