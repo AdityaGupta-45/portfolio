@@ -119,7 +119,8 @@ export default function Contact() {
     setStatus('sending')
     setErrorMsg('')
 
-    const subject = `${SUBJECTS[active].label}${name.trim() ? ` – ${name.trim()}` : ''}`
+    const visitorName = name.trim() || 'Not given'
+    const visitorEmail = senderEmail.trim()
 
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -127,11 +128,15 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: ACCESS_KEY,
-          subject: `Portfolio: ${subject}`,
-          from_name: name.trim() || 'Portfolio visitor',
-          name: name.trim() || 'Not given',
-          email: senderEmail.trim(),
-          message: message.trim(),
+          // Subject aur sender naam har baar same => Gmail filter pakka lagega, spam kam hoga
+          subject: `Portfolio message: ${SUBJECTS[active].label}`,
+          from_name: 'Portfolio Contact Form',
+          // Reply seedha visitor ko jayega
+          replyto: visitorEmail,
+          name: visitorName,
+          email: visitorEmail,
+          // Visitor ki details message ke andar
+          message: `From: ${visitorName} (${visitorEmail})\nTopic: ${SUBJECTS[active].label}\n\n${message.trim()}`,
         }),
       })
       const data = await res.json()
@@ -171,7 +176,7 @@ export default function Contact() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="mt-10 overflow-hidden rounded-[14px] border border-neutral-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] dark:border-neutral-700 dark:bg-neutral-900"
+        className="relative mt-10 overflow-hidden rounded-[14px] border border-neutral-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] dark:border-neutral-700 dark:bg-neutral-900"
       >
         {/* Title bar */}
         <div
@@ -246,16 +251,16 @@ export default function Contact() {
         </div>
 
         {/* Name */}
-<div className={`flex h-11 items-center px-5 ${rowBorder}`}>
-  <span className={rowLabel}>Name:</span>
+        <div className={`flex h-11 items-center px-5 ${rowBorder}`}>
+          <span className={rowLabel}>Name:</span>
 
-  <input
-    value={name}
-    onChange={(e) => setName(e.target.value)}
-    placeholder="Your name"
-    className="h-full flex-1 bg-transparent text-sm font-light text-neutral-800 outline-none placeholder:font-light placeholder:text-neutral-300 dark:text-neutral-100"
-  />
-</div>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            className="h-full flex-1 bg-transparent text-sm font-light text-neutral-800 outline-none placeholder:font-light placeholder:text-neutral-300 dark:text-neutral-100"
+          />
+        </div>
 
         {/* Email (reply ke liye) */}
         <div className={`flex h-11 items-center px-5 ${rowBorder}`}>
