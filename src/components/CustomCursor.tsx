@@ -43,6 +43,10 @@ const CLICKABLE = [
 const TEXT_FIELD =
   'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]'
 
+// In ke andar ka content alag page hota hai (jaise PDF viewer).
+// Yahan custom cursor kaam nahi kar sakta, isliye asli cursor dikhayenge.
+const FRAME = 'iframe, embed, object'
+
 // Portfolio dark mode me hai ya nahi (Tailwind ki "dark" class se)
 function readDark() {
   return (
@@ -57,6 +61,7 @@ export default function CustomCursor() {
   const [pressed, setPressed] = useState(false)
   const [hovering, setHovering] = useState(false)
   const [textMode, setTextMode] = useState(false)
+  const [inFrame, setInFrame] = useState(false)
   const [isDark, setIsDark] = useState(readDark)
 
   const elRef = useRef<HTMLDivElement | null>(null)
@@ -102,9 +107,12 @@ export default function CustomCursor() {
       }
 
       const t = target.current
-      const overText = !!t?.closest?.(TEXT_FIELD)
+      const frame = !!t?.closest?.(FRAME)
+      const overText = !frame && !!t?.closest?.(TEXT_FIELD)
+
+      setInFrame(frame)
       setTextMode(overText)
-      setHovering(!overText && !!t?.closest?.(CLICKABLE))
+      setHovering(!frame && !overText && !!t?.closest?.(CLICKABLE))
     }
 
     const schedule = () => {
@@ -134,6 +142,14 @@ export default function CustomCursor() {
       schedule()
     }
 
+    // Mouse iframe me jaate hi parent page ko sirf ek "pointerover" milta hai
+    // (target = iframe). Ussi se pata chalta hai ki cursor iframe me ghus gaya.
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      target.current = e.target as Element | null
+      schedule()
+    }
+
     const down = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
       window.clearTimeout(releaseTimer.current)
@@ -155,6 +171,7 @@ export default function CustomCursor() {
       window.addEventListener('pointerrawupdate', move as EventListener, { passive: true })
     }
     window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerover', over, true)
     window.addEventListener('pointerdown', down)
     window.addEventListener('pointerup', up)
     document.documentElement.addEventListener('mouseleave', leave)
@@ -166,13 +183,14 @@ export default function CustomCursor() {
         window.removeEventListener('pointerrawupdate', move as EventListener)
       }
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerover', over, true)
       window.removeEventListener('pointerdown', down)
       window.removeEventListener('pointerup', up)
       document.documentElement.removeEventListener('mouseleave', leave)
     }
   }, [])
 
-  // Asli cursor chhupa do (text fields ko chhodkar)
+  // Asli cursor chhupa do (text fields aur iframe/PDF viewer ko chhodkar)
   useEffect(() => {
     if (!enabled) return
     const style = document.createElement('style')
@@ -181,6 +199,7 @@ export default function CustomCursor() {
       input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
       textarea,
       [contenteditable="true"] { cursor: text !important; }
+      iframe, embed, object { cursor: auto !important; }
     `
     document.head.appendChild(style)
     return () => style.remove()
@@ -206,7 +225,10 @@ export default function CustomCursor() {
       ref={attach}
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[2147483647] transition-opacity duration-150"
-      style={{ opacity: visible && !textMode ? 1 : 0, willChange: 'transform' }}
+      style={{
+        opacity: visible && !textMode && !inFrame ? 1 : 0,
+        willChange: 'transform',
+      }}
     >
       {/* Normal cursor: arrow + outline (3 rounded corners) */}
       <svg
