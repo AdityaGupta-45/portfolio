@@ -245,17 +245,17 @@ export default function Contact() {
           </div>
         </div>
 
-        {/* From */}
-        <div className={`flex h-11 items-center px-5 ${rowBorder}`}>
-          <span className={rowLabel}>From:</span>
+        {/* Name */}
+<div className={`flex h-11 items-center px-5 ${rowBorder}`}>
+  <span className={rowLabel}>Name:</span>
 
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
-            className="h-full flex-1 bg-transparent text-sm font-light text-neutral-800 outline-none placeholder:font-light placeholder:text-neutral-300 dark:text-neutral-100"
-          />
-        </div>
+  <input
+    value={name}
+    onChange={(e) => setName(e.target.value)}
+    placeholder="Your name"
+    className="h-full flex-1 bg-transparent text-sm font-light text-neutral-800 outline-none placeholder:font-light placeholder:text-neutral-300 dark:text-neutral-100"
+  />
+</div>
 
         {/* Email (reply ke liye) */}
         <div className={`flex h-11 items-center px-5 ${rowBorder}`}>
