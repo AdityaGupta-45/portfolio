@@ -14,6 +14,7 @@ import { Vaso } from 'vaso'
 import logoLight from '../assets/logo-light.svg'
 import logoDark from '../assets/logo-dark.svg'
 import CustomCursor from './CustomCursor'
+import CustomScrollbar from './CustomScrollbar'
 
 const links = [
   { label: 'Home', href: '#home' },
@@ -193,6 +194,7 @@ export default function Navbar({ dark, toggle }: Props) {
   return (
     <>
       <CustomCursor />
+     <CustomScrollbar />
 
       <header ref={setHeaderEl} className="sticky top-1 z-50">
         <nav className="nav-glass mx-2 mt-0 flex items-center justify-between rounded-md px-4 py-3 md:px-6">
