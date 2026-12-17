@@ -30,21 +30,19 @@ button {
   background-image: radial-gradient(#27272a 1px, transparent 1px);
 }
 
-/* ---------- Liquid Glass ---------- */
+/* ---------- Liquid Glass (cards par backdrop-filter nahi, FPS ke liye) ---------- */
 .glass,
 .glass-surface,
 .glass-btn {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2));
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.55));
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
     0 8px 24px rgba(31, 38, 135, 0.12),
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
     inset 0 -1px 1px rgba(0, 0, 0, 0.05);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
 /* chhote items (chips, buttons) */
@@ -114,7 +112,7 @@ button {
 .dark .glass,
 .dark .glass-surface,
 .dark .glass-btn {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(135deg, rgba(48, 48, 54, 0.85), rgba(24, 24, 27, 0.7));
   border-color: rgba(255, 255, 255, 0.18);
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.45),
@@ -147,7 +145,7 @@ button {
     0 4px 10px -2px rgba(0, 0, 0, 0.35);
 }
 
-/* glass ke peeche rangeen floating blobs */
+/* glass ke peeche rangeen blobs (static, FPS ke liye) */
 .blob {
   position: absolute;
   z-index: 0;
@@ -155,16 +153,10 @@ button {
   filter: blur(70px);
   opacity: 0.55;
   pointer-events: none;
-  animation: float 14s ease-in-out infinite;
 }
 
 .dark .blob {
   opacity: 0.35;
-}
-
-@keyframes float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(30px, -40px) scale(1.12); }
 }
 
 /* ---------- Avatar: neeche gol, sir upar nikla hua ---------- */
@@ -209,95 +201,13 @@ button:not(:disabled),
     opacity 0.1s ease;
 }
 
-/* ---------- Custom Scrollbar (patla, grey) ---------- */
-html::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-  background: transparent;
-}
-
-html::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* 12px width - 3px+3px border = 6px patla thumb */
-html::-webkit-scrollbar-thumb {
-  background-color: #6b7280;
-  background-clip: padding-box;
-  border: 3px solid transparent;
-  border-radius: 9999px;
-  min-height: 40px;
-}
-
-html::-webkit-scrollbar-thumb:hover {
-  background-color: #4b5563;
-}
-
-html::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-/* Arrow buttons */
-html::-webkit-scrollbar-button:single-button {
-  display: block;
-  width: 12px;
-  height: 12px;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 6px 6px;
-}
-
-html::-webkit-scrollbar-button:single-button:vertical:decrement {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2 L9 8 H1 Z' fill='%236b7280'/%3E%3C/svg%3E");
-}
-
-html::-webkit-scrollbar-button:single-button:vertical:increment {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 8 L1 2 H9 Z' fill='%236b7280'/%3E%3C/svg%3E");
-}
-
-html::-webkit-scrollbar-button:single-button:horizontal {
-  display: none;
-}
-
-/* Dark mode: dark track, grey thumb + grey arrows */
-html.dark::-webkit-scrollbar,
-html.dark::-webkit-scrollbar-track,
-html.dark::-webkit-scrollbar-corner {
-  background: #0a0a0a;
-}
-
-html.dark::-webkit-scrollbar-thumb {
-  background-color: #6b7280;
-  background-clip: padding-box;
-  border: 3px solid transparent;
-  border-radius: 9999px;
-}
-
-html.dark::-webkit-scrollbar-thumb:hover {
-  background-color: #9ca3af;
-}
-
-html.dark::-webkit-scrollbar-button:single-button {
-  background-color: #0a0a0a;
-}
-
-html.dark::-webkit-scrollbar-button:single-button:vertical:decrement {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2 L9 8 H1 Z' fill='%236b7280'/%3E%3C/svg%3E");
-}
-
-html.dark::-webkit-scrollbar-button:single-button:vertical:increment {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 8 L1 2 H9 Z' fill='%236b7280'/%3E%3C/svg%3E");
-}
-
-/* Firefox fallback (arrows Firefox me support nahi hote) */
-@supports not selector(::-webkit-scrollbar) {
+/* ---------- Scrollbar: mouse wale devices par native chhupa do ---------- */
+@media (hover: hover) and (pointer: fine) {
   html {
-    scrollbar-width: thin;
-    scrollbar-color: #6b7280 transparent;
+    scrollbar-width: none;
   }
-  html.dark {
-    scrollbar-color: #6b7280 #0a0a0a;
+  html::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -413,8 +323,6 @@ html.dark::-webkit-scrollbar-button:single-button:vertical:increment {
     rgba(32, 29, 26, 0.82) 60%,
     rgba(52, 46, 40, 0.9) 100%
   );
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.65),
     inset 0 1.5px 2px rgba(250, 216, 175, 0.42),

@@ -6,60 +6,65 @@ const STEP = 60 // ek click par kitna scroll ho (px)
 const scrollInstant = (top: number) =>
   window.scrollTo({ top, behavior: 'instant' as ScrollBehavior })
 
+const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight
+
 export default function CustomScrollbar() {
   const [enabled, setEnabled] = useState(false)
-  const [thumb, setThumb] = useState({ h: 0, top: 0, visible: false })
-  const [dragging, setDragging] = useState(false)
-  const drag = useRef({ startY: 0, startScroll: 0 })
+  const rootRef = useRef<HTMLDivElement>(null)
+  const thumbRef = useRef<HTMLDivElement>(null)
+  const thumbH = useRef(48)
+  const drag = useRef<{ startY: number; startScroll: number } | null>(null)
   const hold = useRef<{ delay?: number; repeat?: number }>({})
 
-  // Sirf mouse wale devices par (phone me asli overlay scrollbar hi rahega)
+  // Sirf mouse wale devices par
   useEffect(() => {
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
-    setEnabled(mq.matches)
     const onChange = () => setEnabled(mq.matches)
+    onChange()
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Asli scrollbar chhupa do
+  // Thumb ko seedha DOM me update karo (scroll par React re-render nahi)
   useEffect(() => {
     if (!enabled) return
-    const style = document.createElement('style')
-    style.textContent = `
-      html { scrollbar-width: none; }
-      html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    `
-    document.head.appendChild(style)
-    return () => style.remove()
-  }, [enabled])
+    let raf = 0
 
-  // Thumb ka size aur position (dono arrows ke beech wali jagah me)
-  useEffect(() => {
-    if (!enabled) return
+    const paint = () => {
+      raf = 0
+      const root = rootRef.current
+      const thumb = thumbRef.current
+      if (!root || !thumb) return
 
-    const update = () => {
+      const max = maxScroll()
+      root.style.display = max > 1 ? 'flex' : 'none'
+      if (max <= 1) return
+
       const vh = window.innerHeight
-      const total = document.documentElement.scrollHeight
-      if (total <= vh + 1) {
-        setThumb((t) => ({ ...t, visible: false }))
-        return
-      }
       const track = vh - ARROW * 2
-      const h = Math.max(48, (vh / total) * track)
-      const top = (window.scrollY / (total - vh)) * (track - h)
-      setThumb({ h, top, visible: true })
+      const h = Math.max(48, (vh / (max + vh)) * track)
+      if (Math.abs(h - thumbH.current) > 0.5 || !thumb.style.height) {
+        thumbH.current = h
+        thumb.style.height = `${h}px`
+      }
+      const top = (window.scrollY / max) * (track - thumbH.current)
+      thumb.style.transform = `translate3d(0, ${top}px, 0)`
     }
 
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    const ro = new ResizeObserver(update)
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(paint)
+    }
+
+    paint()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const ro = new ResizeObserver(schedule)
     ro.observe(document.body)
 
     return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
       ro.disconnect()
     }
   }, [enabled])
@@ -83,36 +88,32 @@ export default function CustomScrollbar() {
     }, 300)
   }
 
+  const scrollPerPx = () =>
+    maxScroll() / (window.innerHeight - ARROW * 2 - thumbH.current)
+
   const onThumbDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = { startY: e.clientY, startScroll: window.scrollY }
-    setDragging(true)
   }
 
   const onThumbMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return
-    const vh = window.innerHeight
-    const total = document.documentElement.scrollHeight
-    const ratio = (total - vh) / (vh - ARROW * 2 - thumb.h)
-    scrollInstant(drag.current.startScroll + (e.clientY - drag.current.startY) * ratio)
+    const d = drag.current
+    if (!d) return
+    scrollInstant(d.startScroll + (e.clientY - d.startY) * scrollPerPx())
   }
 
-  const onThumbUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.releasePointerCapture(e.pointerId)
-    setDragging(false)
+  const onThumbUp = () => {
+    drag.current = null
   }
 
   // Track par click: us jagah jump
   const onTrackDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const vh = window.innerHeight
-    const total = document.documentElement.scrollHeight
     const y = e.clientY - e.currentTarget.getBoundingClientRect().top
-    const ratio = (total - vh) / (vh - ARROW * 2 - thumb.h)
-    scrollInstant((y - thumb.h / 2) * ratio)
+    scrollInstant((y - thumbH.current / 2) * scrollPerPx())
   }
 
-  if (!enabled || !thumb.visible) return null
+  if (!enabled) return null
 
   const arrow = (dir: 1 | -1) => (
     <button
@@ -133,21 +134,18 @@ export default function CustomScrollbar() {
   )
 
   return (
-    <div className="fixed right-0 top-0 z-[9998] flex h-screen w-3 flex-col">
+    <div ref={rootRef} className="fixed right-0 top-0 z-[9998] flex h-screen w-3 flex-col">
       {arrow(-1)}
 
       <div data-cursor="pointer" onPointerDown={onTrackDown} className="relative flex-1">
         <div
+          ref={thumbRef}
           data-cursor="pointer"
           onPointerDown={onThumbDown}
           onPointerMove={onThumbMove}
           onPointerUp={onThumbUp}
-          className={`absolute left-1/2 -translate-x-1/2 rounded-full transition-[width,background-color] duration-150 ${
-            dragging
-              ? 'w-[8px] bg-zinc-600/80 dark:bg-zinc-300/70'
-              : 'w-[6px] bg-zinc-500/50 hover:w-[8px] hover:bg-zinc-600/70 dark:bg-zinc-400/40 dark:hover:bg-zinc-300/60'
-          }`}
-          style={{ height: thumb.h, top: thumb.top }}
+          onLostPointerCapture={onThumbUp}
+          className="absolute left-1/2 top-0 w-[6px] -translate-x-1/2 rounded-full bg-zinc-500/50 transition-[width,background-color] duration-150 will-change-transform hover:w-[8px] hover:bg-zinc-600/70 active:w-[8px] active:bg-zinc-600/80 dark:bg-zinc-400/40 dark:hover:bg-zinc-300/60 dark:active:bg-zinc-300/70"
         />
       </div>
 
