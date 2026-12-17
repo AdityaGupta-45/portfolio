@@ -84,7 +84,7 @@ function Card({ item }: { item: ExperienceItem }) {
                 {item.tech.map((t) => (
                   <span
                     key={t}
-                    className="glass rounded-md px-3 py-1.5 text-sm font-semibold"
+                    className="glass rounded-md px-3 py-1.5 text-[12px] font-semibold"
                   >
                     {t}
                   </span>
