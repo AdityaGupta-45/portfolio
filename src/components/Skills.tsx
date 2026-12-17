@@ -31,8 +31,8 @@ const MESSAGES = [
 const randomMessage = () => MESSAGES[Math.floor(Math.random() * MESSAGES.length)]
 
 /* ---- Drag feel settings (yahin se speed adjust karo) ---- */
-const FOLLOW_RATE = 9 // chhota = aur slow/lazy follow, bada = tez follow
-const RETURN_RATE = 8 // chhodne par wapas ghar jaane ki speed
+const FOLLOW_RATE = 1.0 // chhota = chip aur peeche rahega (cursor door jayega), bada = tez follow
+const RETURN_RATE = 5 // chhodne par wapas ghar jaane ki speed
 const EDGE_PAD = 4 // screen edge se kitna andar rukega (px)
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max))
 
@@ -145,9 +145,6 @@ function Chip({ skill }: { skill: Skill }) {
     const ny = cy + (target.current.y - cy) * k
     x.set(nx)
     y.set(ny)
-
-    // Peeche rehne par halka sa tilt (natural feel)
-    rot.set(clamp((target.current.x - nx) / 22, -9, 9))
 
     if (mode.current === 'drag' && holder.current) {
       const r = holder.current.getBoundingClientRect()
