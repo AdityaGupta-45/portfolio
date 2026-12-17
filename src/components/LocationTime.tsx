@@ -62,7 +62,7 @@ export default function LocationTime() {
       {now.night ? <MoonIcon /> : <SunIcon />}
       <span className="flex items-center font-mono text-[17px] tracking-tight">
         {LOCATION}
-        <span className="mx-3 inline-block h-[3px] w-[3px] bg-current" aria-hidden="true" />
+        <span className="mx-3 inline-block h-[2px] w-[2px] bg-current" aria-hidden="true" />
         {now.time} IST
       </span>
     </div>
