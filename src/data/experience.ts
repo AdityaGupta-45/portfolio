@@ -22,10 +22,15 @@ export const experience: ExperienceItem[] = [
     live: '', // abhi empty
     heading: 'Artificial Intelligence & Machine Learning',
     bullets: [
-      // TODO: apna real kaam yahan likho
       'Working as an AI/ML intern in a 16-week remote internship program.',
-      'Add what you built or worked on here.',
+      'Built and evaluated a Linear Regression model to predict California house prices.',
+      'Trained a baseline Decision Tree Regressor and evaluated it with RMSE and R² score.',
+      'Used K-Fold Cross-Validation to get more reliable model performance.',
+      'Tuned max_depth and min_samples_split with GridSearchCV to reduce overfitting.',
+      'Built an end-to-end Logistic Regression classifier using Python and scikit-learn.',
+      'Evaluated models with Confusion Matrix, Precision, Recall, F1-Score and ROC-AUC.',
+      'Handled imbalanced data using class weights and compared results with a Decision Tree.',
     ],
-    tech: [], // TODO: jo tools use karo wo yahan add karo, e.g. 'Python'
+    tech: ['Python', 'Scikit-learn'],
   },
 ]

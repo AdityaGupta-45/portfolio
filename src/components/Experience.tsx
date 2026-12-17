@@ -6,7 +6,8 @@ import { experience, type ExperienceItem } from '../data/experience'
 import MaincraftsLogo from './MaincraftsLogo'
 
 function Card({ item }: { item: ExperienceItem }) {
-  const [open, setOpen] = useState(true)
+  // Shuru me band (collapsed). Arrow dabane par khulta hai.
+  const [open, setOpen] = useState(false)
   const isMaincrafts = item.company === 'Maincrafts Technology'
 
   return (
@@ -45,7 +46,11 @@ function Card({ item }: { item: ExperienceItem }) {
               <Globe className="h-5 w-5 hover:text-zinc-900 dark:hover:text-white" />
             </a>
           )}
-          <button onClick={() => setOpen(!open)} aria-label="Toggle details">
+          <button
+            onClick={() => setOpen(!open)}
+            aria-label="Toggle details"
+            aria-expanded={open}
+          >
             <ChevronUp
               className={`h-5 w-5 transition-transform ${open ? '' : 'rotate-180'}`}
             />
