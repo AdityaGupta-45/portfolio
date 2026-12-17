@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 
+const ARROW = 16 // arrow button ki height (px), h-4 ke barabar
+const STEP = 60 // ek click par kitna scroll ho (px)
+
+const scrollInstant = (top: number) =>
+  window.scrollTo({ top, behavior: 'instant' as ScrollBehavior })
+
 export default function CustomScrollbar() {
   const [enabled, setEnabled] = useState(false)
   const [thumb, setThumb] = useState({ h: 0, top: 0, visible: false })
   const [dragging, setDragging] = useState(false)
   const drag = useRef({ startY: 0, startScroll: 0 })
+  const hold = useRef<{ delay?: number; repeat?: number }>({})
 
   // Sirf mouse wale devices par (phone me asli overlay scrollbar hi rahega)
   useEffect(() => {
@@ -27,7 +34,7 @@ export default function CustomScrollbar() {
     return () => style.remove()
   }, [enabled])
 
-  // Thumb ka size aur position
+  // Thumb ka size aur position (dono arrows ke beech wali jagah me)
   useEffect(() => {
     if (!enabled) return
 
@@ -38,9 +45,9 @@ export default function CustomScrollbar() {
         setThumb((t) => ({ ...t, visible: false }))
         return
       }
-      const h = Math.max(48, (vh / total) * vh)
-      const maxTop = vh - h
-      const top = (window.scrollY / (total - vh)) * maxTop
+      const track = vh - ARROW * 2
+      const h = Math.max(48, (vh / total) * track)
+      const top = (window.scrollY / (total - vh)) * (track - h)
       setThumb({ h, top, visible: true })
     }
 
@@ -57,8 +64,24 @@ export default function CustomScrollbar() {
     }
   }, [enabled])
 
-  const scrollInstant = (top: number) =>
-    window.scrollTo({ top, behavior: 'instant' as ScrollBehavior })
+  // Arrow dabaye rakhne par lagatar scroll
+  const stopHold = () => {
+    window.clearTimeout(hold.current.delay)
+    window.clearInterval(hold.current.repeat)
+  }
+
+  useEffect(() => stopHold, [])
+
+  const startHold = (e: React.PointerEvent<HTMLButtonElement>, dir: 1 | -1) => {
+    if (e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    stopHold()
+    const step = () => scrollInstant(window.scrollY + dir * STEP)
+    step()
+    hold.current.delay = window.setTimeout(() => {
+      hold.current.repeat = window.setInterval(step, 50)
+    }, 300)
+  }
 
   const onThumbDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation()
@@ -71,7 +94,7 @@ export default function CustomScrollbar() {
     if (!dragging) return
     const vh = window.innerHeight
     const total = document.documentElement.scrollHeight
-    const ratio = (total - vh) / (vh - thumb.h)
+    const ratio = (total - vh) / (vh - ARROW * 2 - thumb.h)
     scrollInstant(drag.current.startScroll + (e.clientY - drag.current.startY) * ratio)
   }
 
@@ -84,30 +107,51 @@ export default function CustomScrollbar() {
   const onTrackDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const vh = window.innerHeight
     const total = document.documentElement.scrollHeight
-    const top = ((e.clientY - thumb.h / 2) / (vh - thumb.h)) * (total - vh)
-    scrollInstant(top)
+    const y = e.clientY - e.currentTarget.getBoundingClientRect().top
+    const ratio = (total - vh) / (vh - ARROW * 2 - thumb.h)
+    scrollInstant((y - thumb.h / 2) * ratio)
   }
 
   if (!enabled || !thumb.visible) return null
 
-  return (
-    <div
+  const arrow = (dir: 1 | -1) => (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={dir === -1 ? 'Scroll up' : 'Scroll down'}
       data-cursor="pointer"
-      onPointerDown={onTrackDown}
-      className="fixed right-0 top-0 z-[9998] h-screen w-3"
+      onPointerDown={(e) => startHold(e, dir)}
+      onPointerUp={stopHold}
+      onPointerCancel={stopHold}
+      onLostPointerCapture={stopHold}
+      className="flex h-4 w-full shrink-0 items-center justify-center text-zinc-500/70 hover:text-zinc-800 dark:text-zinc-400/60 dark:hover:text-zinc-100"
     >
-      <div
-        data-cursor="pointer"
-        onPointerDown={onThumbDown}
-        onPointerMove={onThumbMove}
-        onPointerUp={onThumbUp}
-        className={`absolute right-[2px] rounded-full transition-[width,background-color] duration-150 ${
-          dragging
-            ? 'w-[8px] bg-zinc-600/80 dark:bg-zinc-300/70'
-            : 'w-[6px] bg-zinc-500/50 hover:w-[8px] hover:bg-zinc-600/70 dark:bg-zinc-400/40 dark:hover:bg-zinc-300/60'
-        }`}
-        style={{ height: thumb.h, top: thumb.top }}
-      />
+      <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" fill="currentColor" aria-hidden="true">
+        <path d={dir === -1 ? 'M5 2 L9 8 L1 8 Z' : 'M1 2 L9 2 L5 8 Z'} />
+      </svg>
+    </button>
+  )
+
+  return (
+    <div className="fixed right-0 top-0 z-[9998] flex h-screen w-3 flex-col">
+      {arrow(-1)}
+
+      <div data-cursor="pointer" onPointerDown={onTrackDown} className="relative flex-1">
+        <div
+          data-cursor="pointer"
+          onPointerDown={onThumbDown}
+          onPointerMove={onThumbMove}
+          onPointerUp={onThumbUp}
+          className={`absolute right-[2px] rounded-full transition-[width,background-color] duration-150 ${
+            dragging
+              ? 'w-[8px] bg-zinc-600/80 dark:bg-zinc-300/70'
+              : 'w-[6px] bg-zinc-500/50 hover:w-[8px] hover:bg-zinc-600/70 dark:bg-zinc-400/40 dark:hover:bg-zinc-300/60'
+          }`}
+          style={{ height: thumb.h, top: thumb.top }}
+        />
+      </div>
+
+      {arrow(1)}
     </div>
   )
 }
