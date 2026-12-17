@@ -142,7 +142,7 @@ export default function CustomScrollbar() {
           onPointerDown={onThumbDown}
           onPointerMove={onThumbMove}
           onPointerUp={onThumbUp}
-          className={`absolute right-[2px] rounded-full transition-[width,background-color] duration-150 ${
+          className={`absolute left-1/2 -translate-x-1/2 rounded-full transition-[width,background-color] duration-150 ${
             dragging
               ? 'w-[8px] bg-zinc-600/80 dark:bg-zinc-300/70'
               : 'w-[6px] bg-zinc-500/50 hover:w-[8px] hover:bg-zinc-600/70 dark:bg-zinc-400/40 dark:hover:bg-zinc-300/60'
